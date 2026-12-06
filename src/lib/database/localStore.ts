@@ -2,7 +2,6 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import crypto from "node:crypto";
-import { createRequire } from "node:module";
 import type { DatabaseSync as NodeDatabaseSync } from "node:sqlite";
 import { FRANCHISE_CONFIGS, DEFAULT_GROUP_CONFIG } from "@/config/franchises";
 import { SEED_PLAYERS } from "@/config/seedPlayers";
@@ -68,10 +67,24 @@ function getDbPath(): string {
 }
 
 function openSqliteDatabase(dbPath: string): NodeDatabaseSync {
-  const req = createRequire(import.meta.url);
-  const sqlite = req("node:sqlite") as {
+  const getBuiltin = (
+    process as unknown as {
+      getBuiltinModule?: (id: string) => unknown;
+    }
+  ).getBuiltinModule;
+
+  const sqlite = (
+    getBuiltin
+      ? getBuiltin("node:sqlite")
+      : (Function("return require")() as NodeRequire)("node:sqlite")
+  ) as {
     DatabaseSync: new (loc: string) => NodeDatabaseSync;
   };
+
+  if (!sqlite?.DatabaseSync) {
+    throw new Error("Built-in node:sqlite module is unavailable in this Node runtime.");
+  }
+
   return new sqlite.DatabaseSync(dbPath);
 }
 
