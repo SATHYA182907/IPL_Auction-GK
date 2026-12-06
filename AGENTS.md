@@ -1,3 +1,17 @@
+# AGENTS.md — VIRTUAL IPL Engineering Conventions
+
+- Keep authoritative simulation and RBAC strictly on the server (`src/engine/`, `src/lib/database/`, `src/app/api/`).
+- Never compute delivery outcomes or trust role claims on the client.
+- Keep `deliveries` immutable as the match source of truth.
+- Verify changes with `pnpm typecheck`, `pnpm lint`, `pnpm test`, and `pnpm build`.
+
+# AGENTS.md — VIRTUAL IPL Engineering Conventions
+
+- Keep authoritative simulation and RBAC strictly on the server (`src/engine/`, `src/lib/database/`, `src/app/api/`).
+- Never compute delivery outcomes or trust role claims on the client.
+- Keep `deliveries` immutable as the match source of truth.
+- Verify changes with `pnpm typecheck`, `pnpm lint`, `pnpm test`, and `pnpm build`.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know

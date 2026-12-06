@@ -1,36 +1,30 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# VIRTUAL IPL
 
-## Getting Started
+A multiplayer IPL cricket tournament & franchise management platform built with Next.js App Router, TypeScript, Tailwind CSS, Motion, GSAP, Lenis, React Three Fiber, Recharts, and a server-authoritative ball-by-ball simulation engine.
 
-First, run the development server:
+## Core Philosophy
+- **Owners Control Franchises**: Playing XI selection (11 players, max 4 overseas, C, WK, batting order) and phase-by-phase tactics.
+- **Host Controls Match Progression**: Start Match, Next Event (one delivery at a time), Pause, Resume, Start 2nd Innings, End Match. Hosts cannot pick outcomes.
+- **Simulation Engine Controls Cricket**: Deterministic seeded PRNG + T20 rules running exclusively on the server.
 
+## Quick Start (Local Mode — Zero External Setup)
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+pnpm install
 pnpm dev
-# or
-bun dev
 ```
+Open `http://localhost:3000`. The built-in `node:sqlite` database (`.data/virtual-ipl.db`) and Server-Sent Events (SSE) realtime hub initialize automatically with all 10 franchises, 150 players, 74 IPL fixtures, and demo friend accounts (password `VirtualIPL@2026`):
+- `host@virtualipl.gg` (`MATCH_HOST`)
+- `admin@virtualipl.gg` (`ADMIN`)
+- `csk@virtualipl.gg` .. `lsg@virtualipl.gg` (`FRANCHISE_OWNER`)
+- `spectator@virtualipl.gg` (`SPECTATOR`)
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Supabase Mode (Optional Cloud PostgreSQL + Auth + Realtime)
+1. Copy `.env.example` to `.env.local` and set `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`.
+2. Apply migrations in `supabase/migrations/0001_initial_schema.sql`, `0002_rls_policies.sql`, `0003_functions_and_indexes.sql`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Verification Commands
+- `pnpm typecheck`
+- `pnpm lint`
+- `pnpm test`
+- `pnpm build`
+- `pnpm test:e2e`
