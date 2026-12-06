@@ -1,7 +1,9 @@
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import crypto from "node:crypto";
-import { DatabaseSync } from "node:sqlite";
+import { createRequire } from "node:module";
+import type { DatabaseSync as NodeDatabaseSync } from "node:sqlite";
 import { FRANCHISE_CONFIGS, DEFAULT_GROUP_CONFIG } from "@/config/franchises";
 import { SEED_PLAYERS } from "@/config/seedPlayers";
 import { generateIPL74Schedule } from "@/features/fixtures/fixtureGenerator";
@@ -46,10 +48,31 @@ import type {
   Venue,
 } from "@/types/cricket";
 
-const DEFAULT_DB_PATH = path.join(process.cwd(), ".data", "virtual-ipl.db");
-
 function getDbPath(): string {
-  return process.env.VIRTUAL_IPL_DB_PATH || DEFAULT_DB_PATH;
+  if (process.env.VIRTUAL_IPL_DB_PATH) {
+    return process.env.VIRTUAL_IPL_DB_PATH;
+  }
+  if (process.env.VERCEL) {
+    return path.join(os.tmpdir(), "virtual-ipl.db");
+  }
+  const localDir = path.join(process.cwd(), ".data");
+  try {
+    if (!fs.existsSync(localDir)) {
+      fs.mkdirSync(localDir, { recursive: true });
+    }
+    fs.accessSync(localDir, fs.constants.W_OK);
+    return path.join(localDir, "virtual-ipl.db");
+  } catch {
+    return path.join(os.tmpdir(), "virtual-ipl.db");
+  }
+}
+
+function openSqliteDatabase(dbPath: string): NodeDatabaseSync {
+  const req = createRequire(import.meta.url);
+  const sqlite = req("node:sqlite") as {
+    DatabaseSync: new (loc: string) => NodeDatabaseSync;
+  };
+  return new sqlite.DatabaseSync(dbPath);
 }
 
 function uid(): string {
@@ -57,15 +80,21 @@ function uid(): string {
 }
 
 export class LocalTournamentStore {
-  private db: DatabaseSync;
+  private db: NodeDatabaseSync;
 
   constructor(dbPath = getDbPath()) {
-    const dir = path.dirname(dbPath);
-    if (!fs.existsSync(dir)) {
-      fs.mkdirSync(dir, { recursive: true });
+    if (dbPath !== ":memory:") {
+      const dir = path.dirname(dbPath);
+      if (!fs.existsSync(dir)) {
+        fs.mkdirSync(dir, { recursive: true });
+      }
     }
-    this.db = new DatabaseSync(dbPath);
-    this.db.exec("PRAGMA journal_mode = WAL;");
+    this.db = openSqliteDatabase(dbPath);
+    try {
+      this.db.exec("PRAGMA journal_mode = WAL;");
+    } catch {
+      // Fallback to default journal mode if WAL is unsupported
+    }
     this.db.exec("PRAGMA foreign_keys = ON;");
     this.initSchema();
     this.seedIfEmpty();
